@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #020812;
+  color: #00eaff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+header {
+  padding: 25px 10px;
+  letter-spacing: 5px;
+  font-size: 30px;
+  text-shadow: 0 0 15px #00eaff;
+}
+
+.subtitle {
+  color: #8baebc;
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+
+.circle {
+  width: 190px;
+  height: 190px;
+  margin: 55px auto 30px;
+  border: 3px solid #00eaff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 45px;
+  box-shadow: 0 0 25px #00eaff,
+              inset 0 0 25px #007bff;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 45px #00eaff,
+                inset 0 0 35px #007bff;
+  }
+}
+
+#status {
+  color: #70ffbd;
+  margin: 25px;
+}
+
+input {
+  width: 85%;
+  padding: 16px;
+  border-radius: 25px;
+  border: 1px solid #00eaff;
+  background: #071a2b;
+  color: white;
+  font-size: 15px;
+}
+
+button {
+  padding: 13px 22px;
+  margin: 10px 4px;
+  border: none;
+  border-radius: 25px;
+  background: #00d9ff;
+  color: #00121d;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#answer {
+  margin: 25px;
+  color: white;
+  min-height: 50px;
+  line-height: 1.6;
+}
+
+.apps {
+  margin-top: 35px;
+}
+
+.appbtn {
+  background: #09243a;
+  color: #00eaff;
+  border: 1px solid #00eaff;
+}
+
+footer {
+  color: #587786;
+  font-size: 11px;
+  margin: 40px 0 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>J.A.R.V.I.S</header>
+<div class="subtitle">PERSONAL AI ASSISTANT</div>
+
+<div class="circle">J</div>
+
+<div id="status">● SYSTEM ONLINE</div>
+
+<input id="msg" placeholder="Talk to JARVIS...">
+
+<br>
+
+<button onclick="sendMessage()">SEND</button>
+<button onclick="listen()">🎤 SPEAK</button>
+
+<div id="answer">Hello Sir! JARVIS is ready.</div>
+
+<div class="apps">
+<h3>QUICK APP ACCESS</h3>
+
+<button class="appbtn" onclick="openApp('https://youtube.com')">YouTube</button>
+
+<button class="appbtn" onclick="openApp('https://wa.me/')">WhatsApp</button>
+
+<button class="appbtn" onclick="openApp('https://instagram.com')">Instagram</button>
+
+<button class="appbtn" onclick="openApp('https://google.com')">Google</button>
+</div>
+
+<footer>JARVIS AI • VERSION 1.0</footer>
+
+<script>
+
+function speak(text) {
+  let speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-IN";
+  speech.rate = 1;
+  speechSynthesis.speak(speech);
+}
+
+function sendMessage() {
+
+  let msg = document.getElementById("msg").value.toLowerCase();
+  let reply = "";
+
+  if (!msg) return;
+
+  if (msg.includes("hello") || msg.includes("hi")) {
+    reply = "Hello Sir! How can I help you?";
+  }
+  else if (msg.includes("jarvis")) {
+    reply = "Yes Sir! I am always ready.";
+  }
+  else if (msg.includes("name")) {
+    reply = "My name is JARVIS. Your personal assistant.";
+  }
+  else if (msg.includes("time")) {
+    reply = "Current time is " + new Date().toLocaleTimeString();
+  }
+  else if (msg.includes("date")) {
+    reply = "Today's date is " + new Date().toLocaleDateString();
+  }
+  else if (msg.includes("youtube")) {
+    reply = "Opening YouTube Sir.";
+    openApp("https://youtube.com");
+  }
+  else if (msg.includes("whatsapp")) {
+    reply = "Opening WhatsApp Sir.";
+    openApp("https://wa.me/");
+  }
+  else if (msg.includes("instagram")) {
+    reply = "Opening Instagram Sir.";
+    openApp("https://instagram.com");
+  }
+  else if (msg.includes("google")) {
+    reply = "Opening Google Sir.";
+    openApp("https://google.com");
+  }
+  else if (msg.includes("how are you")) {
+    reply = "I am doing great Sir. Systems are online.";
+  }
+  else if (msg.includes("punjabi")) {
+    reply = "Sat Sri Akal Sir! Ki haal chaal ne?";
+  }
+  else {
+    reply = "I am listening Sir. My AI brain will be connected soon.";
+  }
+
+  document.getElementById("answer").innerText = reply;
+  speak(reply);
+}
+
+function listen() {
+
+  const Recognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    alert("Speech recognition is not supported in this browser.");
+    return;
+  }
+
+  let recognition = new Recognition();
+
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+
+  document.getElementById("status").innerText = "● LISTENING...";
+
+  recognition.onresult = function(event) {
+    let text = event.results[0][0].transcript;
+    document.getElementById("msg").value = text;
+    document.getElementById("status").innerText = "● SYSTEM
