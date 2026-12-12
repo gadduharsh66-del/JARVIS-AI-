@@ -3,19 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JARVIS AI Assistant</title>
+<title>JARVIS AI</title>
 
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;padding:25px 15px;
- min-height:100vh;text-align:center;
- background:radial-gradient(circle,#102b4e,#020814 75%);
+ margin:0;padding:25px 15px;min-height:100vh;
+ text-align:center;background:radial-gradient(circle,#102b4e,#020814 75%);
  color:#00eaff;font-family:Arial,sans-serif
 }
 h1{letter-spacing:6px;text-shadow:0 0 15px #00eaff}
 .circle{
- width:155px;height:155px;border:5px solid #00eaff;
+ width:155px;height:155px;border:4px solid #00eaff;
  border-radius:50%;margin:35px auto;
  display:flex;align-items:center;justify-content:center;
  font-size:30px;box-shadow:0 0 30px #00eaff;
@@ -33,7 +32,7 @@ input,select{
 button{
  padding:13px 20px;margin:7px;border:1px solid #00eaff;
  border-radius:25px;background:#062747;color:#00eaff;
- font-size:15px
+ font-size:15px;cursor:pointer
 }
 button:active{background:#00eaff;color:black}
 #reply{
@@ -54,7 +53,7 @@ button:active{background:#00eaff;color:black}
 
 <h3 id="status">SYSTEM ONLINE</h3>
 
-<select id="language">
+<select id="language" onchange="loadVoice()">
 <option value="pa-IN">Punjabi</option>
 <option value="hi-IN">Hindi</option>
 <option value="en-IN">English</option>
@@ -82,16 +81,54 @@ button:active{background:#00eaff;color:black}
 
 <script>
 
-let sleeping = false;
+let sleeping=false;
+let voices=[];
+
+function loadVoice(){
+ voices=window.speechSynthesis.getVoices();
+}
+
+if("speechSynthesis" in window){
+ loadVoice();
+ speechSynthesis.onvoiceschanged=loadVoice;
+}
 
 function speak(text){
+
  if(sleeping)return;
 
  speechSynthesis.cancel();
 
  let speech=new SpeechSynthesisUtterance(text);
- speech.lang=document.getElementById("language").value;
- speech.rate=0.95;
+ let lang=document.getElementById("language").value;
+
+ speech.lang=lang;
+ speech.rate=0.88;
+ speech.pitch=0.96;
+ speech.volume=1;
+
+ let selectedVoice=voices.find(v=>
+  v.lang.toLowerCase()===lang.toLowerCase()
+ );
+
+ if(!selectedVoice){
+  selectedVoice=voices.find(v=>
+   v.lang.toLowerCase().startsWith(lang.split("-")[0])
+  );
+ }
+
+ if(selectedVoice){
+  speech.voice=selectedVoice;
+ }
+
+ speech.onstart=()=>{
+  document.getElementById("status").innerText="SPEAKING...";
+ };
+
+ speech.onend=()=>{
+  if(!sleeping)
+   document.getElementById("status").innerText="SYSTEM ONLINE";
+ };
 
  speechSynthesis.speak(speech);
 }
@@ -104,7 +141,6 @@ function showReply(text){
 function sleepMode(){
  sleeping=true;
  speechSynthesis.cancel();
-
  document.getElementById("status").innerText="SLEEP MODE";
  document.getElementById("reply").innerText=
  "JARVIS is sleeping. Press WAKE UP to activate.";
@@ -124,16 +160,12 @@ function respond(message){
  let lang=document.getElementById("language").value;
  let answer="";
 
- if(text.includes("sleep mode")||
- text.includes("go to sleep")){
- sleepMode();
- return;
+ if(text.includes("sleep mode")||text.includes("go to sleep")){
+  sleepMode();return;
  }
 
- if(text.includes("wake up")||
- text==="jarvis"){
- wakeUp();
- return;
+ if(text.includes("wake up")||text==="jarvis"){
+  wakeUp();return;
  }
 
  if(lang==="pa-IN"){
@@ -155,23 +187,17 @@ function respond(message){
 
   else if(text.includes("youtube")){
    answer="Sir, YouTube khol reha haan.";
-   showReply(answer);
-   openApp("https://youtube.com");
-   return;
+   showReply(answer);openApp("https://youtube.com");return;
   }
 
   else if(text.includes("whatsapp")){
    answer="Sir, WhatsApp khol reha haan.";
-   showReply(answer);
-   openApp("https://whatsapp.com");
-   return;
+   showReply(answer);openApp("https://whatsapp.com");return;
   }
 
   else if(text.includes("instagram")){
    answer="Sir, Instagram khol reha haan.";
-   showReply(answer);
-   openApp("https://instagram.com");
-   return;
+   showReply(answer);openApp("https://instagram.com");return;
   }
 
   else
@@ -211,9 +237,7 @@ function respond(message){
 function sendMessage(){
  let input=document.getElementById("userInput");
  let message=input.value.trim();
-
  if(!message||sleeping)return;
-
  respond(message);
  input.value="";
 }
@@ -221,7 +245,7 @@ function sendMessage(){
 function startListening(){
 
  if(sleeping){
-  showReply("Sir, please wake me up first.");
+  document.getElementById("reply").innerText="Please wake me up first.";
   return;
  }
 
@@ -229,12 +253,12 @@ function startListening(){
  window.webkitSpeechRecognition;
 
  if(!Recognition){
-  showReply("Voice recognition is not supported in this browser.");
+  document.getElementById("reply").innerText=
+  "Voice recognition is not supported in this browser.";
   return;
  }
 
  let recognition=new Recognition();
-
  recognition.lang=document.getElementById("language").value;
  recognition.interimResults=false;
 
