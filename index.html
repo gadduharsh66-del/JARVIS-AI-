@@ -3,89 +3,44 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JARVIS AI</title>
+<title>JARVIS AI Assistant</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;padding:25px 15px;
+ min-height:100vh;text-align:center;
+ background:radial-gradient(circle,#102b4e,#020814 75%);
+ color:#00eaff;font-family:Arial,sans-serif
 }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: radial-gradient(circle, #102b4e, #020814 75%);
-  color: #00eaff;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 25px 15px;
+h1{letter-spacing:6px;text-shadow:0 0 15px #00eaff}
+.circle{
+ width:155px;height:155px;border:5px solid #00eaff;
+ border-radius:50%;margin:35px auto;
+ display:flex;align-items:center;justify-content:center;
+ font-size:30px;box-shadow:0 0 30px #00eaff;
+ animation:glow 2s infinite alternate
 }
-
-h1 {
-  letter-spacing: 5px;
-  text-shadow: 0 0 15px #00eaff;
+@keyframes glow{
+ from{box-shadow:0 0 10px #00eaff}
+ to{box-shadow:0 0 40px #00eaff}
 }
-
-.circle {
-  width: 150px;
-  height: 150px;
-  border: 5px solid #00eaff;
-  border-radius: 50%;
-  margin: 35px auto;
-  box-shadow: 0 0 30px #00eaff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 25px;
-  animation: glow 2s infinite alternate;
+input,select{
+ width:90%;max-width:400px;padding:14px;
+ border-radius:25px;border:2px solid #00eaff;
+ background:#06182b;color:white;margin:8px;font-size:16px
 }
-
-@keyframes glow {
-  from { box-shadow: 0 0 10px #00eaff; }
-  to { box-shadow: 0 0 40px #00eaff; }
+button{
+ padding:13px 20px;margin:7px;border:1px solid #00eaff;
+ border-radius:25px;background:#062747;color:#00eaff;
+ font-size:15px
 }
-
-input, select {
-  width: 90%;
-  max-width: 400px;
-  padding: 14px;
-  border-radius: 25px;
-  border: 2px solid #00eaff;
-  background: #06182b;
-  color: white;
-  margin: 8px;
-  font-size: 16px;
-}
-
-button {
-  padding: 13px 22px;
-  margin: 7px;
-  border: 1px solid #00eaff;
-  border-radius: 25px;
-  background: #062747;
-  color: #00eaff;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-button:active {
-  background: #00eaff;
-  color: black;
-}
-
-#reply {
-  margin: 25px auto;
-  padding: 18px;
-  max-width: 450px;
-  min-height: 65px;
-  border: 1px solid #00eaff;
-  border-radius: 15px;
-  color: white;
-  background: #06182b;
-  line-height: 1.6;
-}
-
-.apps {
-  margin-top: 30px;
+button:active{background:#00eaff;color:black}
+#reply{
+ margin:25px auto;padding:18px;max-width:450px;
+ min-height:65px;border:1px solid #00eaff;
+ border-radius:15px;color:white;background:#06182b;
+ line-height:1.6
 }
 </style>
 </head>
@@ -100,176 +55,218 @@ button:active {
 <h3 id="status">SYSTEM ONLINE</h3>
 
 <select id="language">
-  <option value="pa-IN">Punjabi</option>
-  <option value="hi-IN">Hindi</option>
-  <option value="en-IN">English</option>
+<option value="pa-IN">Punjabi</option>
+<option value="hi-IN">Hindi</option>
+<option value="en-IN">English</option>
 </select>
 
 <br>
 
-<input id="userInput"
-placeholder="Talk to JARVIS..." />
+<input id="userInput" placeholder="Talk to JARVIS...">
 
 <br>
 
 <button onclick="sendMessage()">SEND</button>
 <button onclick="startListening()">🎤 SPEAK</button>
+<button onclick="sleepMode()">😴 SLEEP MODE</button>
+<button onclick="wakeUp()">⚡ WAKE UP</button>
 
 <div id="reply">Hello Sir! JARVIS is ready.</div>
 
-<div class="apps">
 <h3>QUICK APP ACCESS</h3>
-<button onclick="openApp('https://www.youtube.com')">YouTube</button>
-<button onclick="openApp('https://www.whatsapp.com')">WhatsApp</button>
-<button onclick="openApp('https://www.instagram.com')">Instagram</button>
-<button onclick="openApp('https://www.google.com')">Google</button>
-</div>
+
+<button onclick="openApp('https://youtube.com')">YouTube</button>
+<button onclick="openApp('https://whatsapp.com')">WhatsApp</button>
+<button onclick="openApp('https://instagram.com')">Instagram</button>
+<button onclick="openApp('https://google.com')">Google</button>
 
 <script>
 
-function speak(text) {
-  window.speechSynthesis.cancel();
+let sleeping = false;
 
-  let speech = new SpeechSynthesisUtterance(text);
-  speech.lang = document.getElementById("language").value;
-  speech.rate = 0.95;
+function speak(text){
+ if(sleeping)return;
 
-  window.speechSynthesis.speak(speech);
+ speechSynthesis.cancel();
+
+ let speech=new SpeechSynthesisUtterance(text);
+ speech.lang=document.getElementById("language").value;
+ speech.rate=0.95;
+
+ speechSynthesis.speak(speech);
 }
 
-function respond(message) {
-
-  let text = message.toLowerCase();
-  let lang = document.getElementById("language").value;
-  let answer = "";
-
-  if (lang === "pa-IN") {
-
-    if (text.includes("hello") || text.includes("hi"))
-      answer = "Sat Sri Akal Sir! Main tuhadi ki madad kar sakda haan?";
-
-    else if (text.includes("naam") || text.includes("name"))
-      answer = "Mera naam JARVIS hai. Main tuhadda personal assistant haan.";
-
-    else if (text.includes("kive") || text.includes("how are you"))
-      answer = "Main bilkul theek haan Sir! Tusi dasso?";
-
-    else if (text.includes("youtube"))
-      answer = "Sir, YouTube khol reha haan.";
-
-    else if (text.includes("whatsapp"))
-      answer = "Sir, WhatsApp khol reha haan.";
-
-    else if (text.includes("instagram"))
-      answer = "Sir, Instagram khol reha haan.";
-
-    else if (text.includes("time"))
-      answer = "Sir, hun time hai " + new Date().toLocaleTimeString("en-IN");
-
-    else if (text.includes("date"))
-      answer = "Ajj di tareekh hai " + new Date().toLocaleDateString("en-IN");
-
-    else
-      answer = "Sir, main tuhadi gall sun reha haan. Mainu thoda hor samjhao.";
-
-  }
-
-  else if (lang === "hi-IN") {
-
-    if (text.includes("hello") || text.includes("namaste"))
-      answer = "नमस्ते सर! मैं आपकी क्या मदद कर सकता हूँ?";
-
-    else if (text.includes("naam") || text.includes("name"))
-      answer = "मेरा नाम जार्विस है।";
-
-    else if (text.includes("time"))
-      answer = "अभी समय है " + new Date().toLocaleTimeString("hi-IN");
-
-    else
-      answer = "जी सर, मैं आपकी बात सुन रहा हूँ।";
-
-  }
-
-  else {
-
-    if (text.includes("hello") || text.includes("hi"))
-      answer = "Hello Sir! How can I help you today?";
-
-    else if (text.includes("your name"))
-      answer = "My name is JARVIS, your personal assistant.";
-
-    else if (text.includes("time"))
-      answer = "The current time is " + new Date().toLocaleTimeString();
-
-    else
-      answer = "I am listening Sir. Please tell me more.";
-
-  }
-
-  document.getElementById("reply").innerText = answer;
-  speak(answer);
-
+function showReply(text){
+ document.getElementById("reply").innerText=text;
+ speak(text);
 }
 
-function sendMessage() {
-  let input = document.getElementById("userInput");
-  let message = input.value.trim();
+function sleepMode(){
+ sleeping=true;
+ speechSynthesis.cancel();
 
-  if (message === "") return;
+ document.getElementById("status").innerText="SLEEP MODE";
+ document.getElementById("reply").innerText=
+ "JARVIS is sleeping. Press WAKE UP to activate.";
+}
 
+function wakeUp(){
+ sleeping=false;
+ document.getElementById("status").innerText="SYSTEM ONLINE";
+ showReply("JARVIS is awake and ready, Sir!");
+}
+
+function respond(message){
+
+ if(sleeping)return;
+
+ let text=message.toLowerCase();
+ let lang=document.getElementById("language").value;
+ let answer="";
+
+ if(text.includes("sleep mode")||
+ text.includes("go to sleep")){
+ sleepMode();
+ return;
+ }
+
+ if(text.includes("wake up")||
+ text==="jarvis"){
+ wakeUp();
+ return;
+ }
+
+ if(lang==="pa-IN"){
+
+  if(text.includes("hello")||text.includes("sat sri akal"))
+   answer="Sat Sri Akal Sir! Main tuhadi ki madad kar sakda haan?";
+
+  else if(text.includes("naam")||text.includes("name"))
+   answer="Mera naam JARVIS hai. Main tuhadda personal assistant haan.";
+
+  else if(text.includes("kive"))
+   answer="Main bilkul theek haan Sir! Tusi dasso?";
+
+  else if(text.includes("time"))
+   answer="Sir, hun time hai "+new Date().toLocaleTimeString();
+
+  else if(text.includes("date"))
+   answer="Ajj di tareekh hai "+new Date().toLocaleDateString();
+
+  else if(text.includes("youtube")){
+   answer="Sir, YouTube khol reha haan.";
+   showReply(answer);
+   openApp("https://youtube.com");
+   return;
+  }
+
+  else if(text.includes("whatsapp")){
+   answer="Sir, WhatsApp khol reha haan.";
+   showReply(answer);
+   openApp("https://whatsapp.com");
+   return;
+  }
+
+  else if(text.includes("instagram")){
+   answer="Sir, Instagram khol reha haan.";
+   showReply(answer);
+   openApp("https://instagram.com");
+   return;
+  }
+
+  else
+   answer="Sir, main tuhadi gall sun reha haan. Mainu thoda hor samjhao.";
+ }
+
+ else if(lang==="hi-IN"){
+
+  if(text.includes("hello")||text.includes("namaste"))
+   answer="नमस्ते सर! मैं आपकी क्या मदद कर सकता हूँ?";
+
+  else if(text.includes("time"))
+   answer="अभी समय है "+new Date().toLocaleTimeString();
+
+  else
+   answer="जी सर, मैं आपकी बात सुन रहा हूँ।";
+ }
+
+ else{
+
+  if(text.includes("hello")||text.includes("hi"))
+   answer="Hello Sir! How can I help you today?";
+
+  else if(text.includes("your name"))
+   answer="My name is JARVIS, your personal assistant.";
+
+  else if(text.includes("time"))
+   answer="The current time is "+new Date().toLocaleTimeString();
+
+  else
+   answer="I am listening Sir. Please tell me more.";
+ }
+
+ showReply(answer);
+}
+
+function sendMessage(){
+ let input=document.getElementById("userInput");
+ let message=input.value.trim();
+
+ if(!message||sleeping)return;
+
+ respond(message);
+ input.value="";
+}
+
+function startListening(){
+
+ if(sleeping){
+  showReply("Sir, please wake me up first.");
+  return;
+ }
+
+ const Recognition=window.SpeechRecognition||
+ window.webkitSpeechRecognition;
+
+ if(!Recognition){
+  showReply("Voice recognition is not supported in this browser.");
+  return;
+ }
+
+ let recognition=new Recognition();
+
+ recognition.lang=document.getElementById("language").value;
+ recognition.interimResults=false;
+
+ document.getElementById("status").innerText="LISTENING...";
+
+ recognition.onresult=function(event){
+  let message=event.results[0][0].transcript;
+  document.getElementById("userInput").value=message;
   respond(message);
-  input.value = "";
+ };
+
+ recognition.onerror=function(){
+  document.getElementById("reply").innerText="Please try again, Sir.";
+ };
+
+ recognition.onend=function(){
+  if(!sleeping)
+   document.getElementById("status").innerText="SYSTEM ONLINE";
+ };
+
+ recognition.start();
 }
 
-function startListening() {
-
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (!SpeechRecognition) {
-    document.getElementById("reply").innerText =
-      "Voice recognition is not supported in this browser.";
-    return;
-  }
-
-  let recognition = new SpeechRecognition();
-
-  recognition.lang = document.getElementById("language").value;
-  recognition.interimResults = false;
-
-  document.getElementById("status").innerText = "LISTENING...";
-
-  recognition.onresult = function(event) {
-    let message = event.results[0][0].transcript;
-
-    document.getElementById("userInput").value = message;
-
-    respond(message);
-  };
-
-  recognition.onerror = function() {
-    document.getElementById("reply").innerText =
-      "Sorry Sir, please try again.";
-  };
-
-  recognition.onend = function() {
-    document.getElementById("status").innerText = "SYSTEM ONLINE";
-  };
-
-  recognition.start();
-}
-
-function openApp(url) {
-  window.open(url, "_blank");
+function openApp(url){
+ window.open(url,"_blank");
 }
 
 document.getElementById("userInput")
-.addEventListener("keypress", function(event) {
-  if (event.key === "Enter") sendMessage();
+.addEventListener("keypress",function(event){
+ if(event.key==="Enter")sendMessage();
 });
 
 </script>
-
 </body>
 </html>
